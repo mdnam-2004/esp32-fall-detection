@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.tflite binary
+*.keras binary
+*.npy binary
+*.png binary
+*.ico binary

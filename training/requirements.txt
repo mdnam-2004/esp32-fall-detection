@@ -1,0 +1,6 @@
+tensorflow>=2.15,<2.20
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn

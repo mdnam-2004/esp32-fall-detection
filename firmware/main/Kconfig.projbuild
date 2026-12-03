@@ -1,0 +1,46 @@
+menu "Fall detector"
+
+    choice FALL_APP_MODE
+        prompt "Firmware mode"
+        default FALL_APP_INFERENCE
+        help
+            Inference runs the on-device classifier and the web dashboard.
+            Data collection streams raw IMU samples to a PC over TCP for training.
+
+        config FALL_APP_INFERENCE
+            bool "On-device inference + web dashboard"
+        config FALL_APP_DATA_COLLECT
+            bool "Data collection (stream IMU to PC)"
+    endchoice
+
+    config FALL_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Network the device joins in station mode. Leave empty to run without Wi-Fi
+            (inference mode only).
+
+    config FALL_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config FALL_THRESHOLD_PCT
+        int "Fall alarm probability threshold (%)"
+        range 1 99
+        default 60
+        depends on FALL_APP_INFERENCE
+
+    config FALL_COLLECT_SERVER_IP
+        string "Data collection server IP"
+        default "192.168.1.100"
+        depends on FALL_APP_DATA_COLLECT
+        help
+            IPv4 address of the PC running training/collect_data.py.
+
+    config FALL_COLLECT_SERVER_PORT
+        int "Data collection server port"
+        range 1 65535
+        default 5005
+        depends on FALL_APP_DATA_COLLECT
+
+endmenu

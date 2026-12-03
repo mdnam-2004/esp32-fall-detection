@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fall Detector – ESP32-S3</title>
+  <meta name="description" content="Real-time fall detection dashboard: ESP32-S3, INT8 1D-CNN">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1 class="brand-title">Fall Detector</h1>
+          <div class="brand-sub">ESP32-S3 · INT8 1D-CNN · TFLite Micro</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-pill" id="live-pill">
+          <span class="live-dot" id="live-dot"></span>
+          <span id="conn-label">Connecting…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card card-status" id="card-status">
+      <div class="card-badge">STATUS</div>
+      <div class="status-body">
+        <div class="status-icon" id="status-icon">⏳</div>
+        <div class="status-meta">
+          <div class="status-name" id="status-name">Waiting…</div>
+          <div class="status-conf">
+            <span class="conf-num" id="conf-num">--</span>
+            <span class="conf-pct">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="vote-row">
+        <span class="vote-lbl">Vote (5):</span>
+        <span class="vote-val" id="vote-val">---</span>
+      </div>
+      <div class="infer-row">
+        <span id="infer-count">0 runs</span>
+        <span class="dot-sep">·</span>
+        <span id="infer-ms">-- ms</span>
+      </div>
+      <div class="infer-row">
+        <span id="imu-state">IMU: --</span>
+        <span class="dot-sep">·</span>
+        <span id="mic-state">Mic: --</span>
+      </div>
+    </section>
+
+    <section class="card card-alert hidden" id="card-alert">
+      <div class="alert-ring">🚨</div>
+      <div class="alert-title">FALL DETECTED</div>
+      <div class="alert-desc" id="alert-desc">Probability: ---%</div>
+      <div class="alert-pulse-ring"></div>
+    </section>
+
+    <section class="card card-safe" id="card-safe">
+      <div class="safe-icon" id="safe-icon">✅</div>
+      <div class="safe-title" id="safe-title">Safe</div>
+      <div class="safe-desc" id="safe-desc">No fall detected</div>
+    </section>
+
+    <section class="card card-probs">
+      <div class="card-badge">CLASS PROBABILITIES</div>
+      <div class="prob-list">
+        <div class="prob-row" id="pr-0">
+          <div class="prob-info">
+            <span class="prob-emoji">🚶</span>
+            <span class="prob-label">Walking</span>
+            <span class="prob-pct" id="pv-0">0.0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-cyan" id="pb-0"></div></div>
+        </div>
+        <div class="prob-row" id="pr-1">
+          <div class="prob-info">
+            <span class="prob-emoji">🧍</span>
+            <span class="prob-label">Standing</span>
+            <span class="prob-pct" id="pv-1">0.0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-green" id="pb-1"></div></div>
+        </div>
+        <div class="prob-row" id="pr-2">
+          <div class="prob-info">
+            <span class="prob-emoji">🏃</span>
+            <span class="prob-label">Activity</span>
+            <span class="prob-pct" id="pv-2">0.0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-amber" id="pb-2"></div></div>
+        </div>
+        <div class="prob-row" id="pr-3">
+          <div class="prob-info">
+            <span class="prob-emoji">⚠️</span>
+            <span class="prob-label">Fall</span>
+            <span class="prob-pct" id="pv-3">0.0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-red" id="pb-3"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-audio" id="card-audio">
+      <div class="card-badge">🎙️ AUDIO AROUND THE FALL (5 S)</div>
+      <div class="audio-body">
+        <div class="audio-status" id="audio-status">
+          <span class="audio-icon">🔇</span>
+          <span class="audio-text">No recording yet</span>
+        </div>
+        <button class="audio-btn disabled" id="audio-play-btn" disabled>
+          <span class="btn-icon" id="btn-icon">▶</span>
+          <span id="btn-label">Play</span>
+        </button>
+        <div class="audio-meta" id="audio-meta"></div>
+        <audio id="audio-player" preload="none"></audio>
+      </div>
+    </section>
+
+    <section class="card card-history">
+      <div class="card-badge">RECENT HISTORY</div>
+      <div class="chips" id="chips">
+        <span class="chip-empty">No data yet</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">ESP32-S3-N16R8 · MPU-6050 @ 200 Hz · INT8 1D-CNN · INMP441</footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

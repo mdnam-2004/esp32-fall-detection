@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [inference, data_collect]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select application
+        if: matrix.app == 'data_collect'
+        run: |
+          printf 'CONFIG_FALL_APP_DATA_COLLECT=y\n' >> firmware/sdkconfig.defaults
+      - name: Build with ESP-IDF v5.5.1
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.1
+          target: esp32s3
+          path: firmware
+
+  training-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Byte-compile
+        run: python -m compileall -q training
+      - name: Shared helpers
+        run: |
+          pip install numpy
+          cd training && python - <<'PY'
+          import numpy as np
+          from imu_common import CLASSES, parse_line, quantize
+          assert CLASSES == ['walking', 'standing', 'activity', 'fall']
+          assert parse_line('1,5,0.1,0.2,0.9,1,2,3') is not None
+          assert parse_line('1,5,abc,0.2,0.9,1,2,3') is None
+          assert parse_line('1,5,0.1') is None
+          q = quantize(np.array([-1e9, 0.0, 1e9]), 0.1, 0)
+          assert q.tolist() == [-128, 0, 127]
+          PY
+      - name: Dashboard script syntax
+        run: node --check firmware/main/web/app.js
